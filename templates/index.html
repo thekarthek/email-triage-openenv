@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Email Triage System - Web Demo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-top: 30px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            transition: transform 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        .card h3 {
+            color: #667eea;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #555;
+        }
+
+        select, button {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s ease;
+        }
+
+        select:focus, button:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+            margin-top: 10px;
+            transition: transform 0.2s ease;
+        }
+
+        button:hover {
+            transform: scale(1.05);
+        }
+
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .email-card {
+            background: #f8f9fa;
+            border-left: 4px solid #667eea;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+        }
+
+        .email-header {
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .email-subject {
+            color: #667eea;
+            font-size: 1.1em;
+            margin-bottom: 10px;
+        }
+
+        .email-body {
+            color: #666;
+            line-height: 1.5;
+        }
+
+        .result-card {
+            background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
+            color: white;
+            text-align: center;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+
+        .result-card.error {
+            background: linear-gradient(135deg, #f44336 0%, #d32f2f 100%);
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .stat-box {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            border: 1px solid #e9ecef;
+        }
+
+        .stat-value {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .stat-label {
+            color: #666;
+            font-size: 0.9em;
+        }
+
+        .task-info {
+            background: #e3f2fd;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border-left: 4px solid #2196F3;
+        }
+
+        .task-info h4 {
+            color: #1976D2;
+            margin-bottom: 5px;
+        }
+
+        .task-info p {
+            color: #666;
+            font-size: 0.9em;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+
+            .header h1 {
+                font-size: 2em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📧 Email Triage System</h1>
+            <p>Interactive Web Demo - Train AI agents to manage emails!</p>
+        </div>
+
+        <div class="main-content">
+            <!-- Control Panel -->
+            <div class="card">
+                <h3>🎮 Control Panel</h3>
+
+                <div id="taskInfo" class="task-info" style="display: none;">
+                    <h4 id="taskTitle"></h4>
+                    <p id="taskDescription"></p>
+                </div>
+
+                <form id="resetForm">
+                    <div class="form-group">
+                        <label for="taskSelect">Select Task:</label>
+                        <select name="task" id="taskSelect">
+                            <option value="basic_triage">Basic Triage (Easy)</option>
+                            <option value="priority_sentiment">Priority & Sentiment (Medium)</option>
+                            <option value="intelligent_routing">Intelligent Routing (Hard)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="maxEmailsSelect">Number of Emails:</label>
+                        <select name="max_emails" id="maxEmailsSelect">
+                            <option value="4">4 emails</option>
+                            <option value="8" selected>8 emails (default)</option>
+                            <option value="12">12 emails</option>
+                            <option value="16">16 emails</option>
+                            <option value="24">24 emails</option>
+                            <option value="unlimited">♾️ Unlimited (cycle through all)</option>
+                        </select>
+                    </div>
+                    <button type="submit" id="resetBtn">🚀 Start New Session</button>
+                </form>
+
+                <div class="stats">
+                    <div class="stat-box">
+                        <div class="stat-value" id="stepCount">0</div>
+                        <div class="stat-label">Current Step</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-value" id="processedCount">0</div>
+                        <div class="stat-label">Emails Processed</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-value" id="inboxCount">0</div>
+                        <div class="stat-label">Total Emails</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-value" id="cumulativeReward">0.0</div>
+                        <div class="stat-label">Total Reward</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Email Processing -->
+            <div class="card">
+                <h3>📨 Email Processing</h3>
+
+                <div id="emailDisplay" style="display: none;">
+                    <div class="email-card">
+                        <div class="email-header">From: <span id="emailSender"></span></div>
+                        <div class="email-subject" id="emailSubject"></div>
+                        <div class="email-body" id="emailBody"></div>
+                    </div>
+
+                    <form id="actionForm">
+                        <div class="form-group">
+                            <label for="categorySelect">📁 Category:</label>
+                            <select name="category" id="categorySelect">
+                                <option value="">Select category...</option>
+                                <option value="work">💼 Work</option>
+                                <option value="personal">🏠 Personal</option>
+                                <option value="spam">🚫 Spam</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group" id="priorityGroup" style="display: none;">
+                            <label for="prioritySelect">⚡ Priority:</label>
+                            <select name="priority" id="prioritySelect">
+                                <option value="">Select priority...</option>
+                                <option value="low">🟢 Low</option>
+                                <option value="medium">🟡 Medium</option>
+                                <option value="high">🔴 High</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group" id="sentimentGroup" style="display: none;">
+                            <label for="sentimentSelect">😊 Sentiment:</label>
+                            <select name="sentiment" id="sentimentSelect">
+                                <option value="">Select sentiment...</option>
+                                <option value="positive">😊 Positive</option>
+                                <option value="neutral">😐 Neutral</option>
+                                <option value="negative">😞 Negative</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group" id="responseGroup" style="display: none;">
+                            <label for="responseSelect">💬 Response Suggestion:</label>
+                            <select name="response" id="responseSelect">
+                                <option value="">Select response...</option>
+                                <option value="acknowledge">✅ Acknowledge</option>
+                                <option value="followup">📝 Follow-up</option>
+                                <option value="no_response">🔕 No Response Needed</option>
+                                <option value="escalation">🚨 Urgent Escalation</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group" id="teamGroup" style="display: none;">
+                            <label for="teamSelect">👥 Team Assignment:</label>
+                            <select name="team" id="teamSelect">
+                                <option value="">Select team...</option>
+                                <option value="sales">💰 Sales</option>
+                                <option value="support">🛠️ Support</option>
+                                <option value="engineering">⚙️ Engineering</option>
+                                <option value="management">👔 Management</option>
+                                <option value="auto_archive">📂 Auto Archive</option>
+                            </select>
+                        </div>
+
+                        <button type="submit" id="submitBtn">📤 Submit Decision</button>
+                    </form>
+                </div>
+
+                <div id="resultDisplay" style="display: none;">
+                    <div class="result-card" id="resultCard">
+                        <h4 id="resultTitle">🎉 Decision Submitted!</h4>
+                        <p id="resultDetails"></p>
+                    </div>
+                </div>
+
+                <div id="completionMessage" style="display: none;">
+                    <div class="result-card">
+                        <h4>🎯 Session Complete!</h4>
+                        <p>All emails have been processed. Check your final score!</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentTask = 'basic_triage';
+        let tasksData = {};
+
+        // Load available tasks
+        async function loadTasks() {
+            try {
+                const response = await fetch('/api/tasks');
+                tasksData = await response.json();
+            } catch (error) {
+                console.error('Failed to load tasks:', error);
+            }
+        }
+
+        // Update task info display
+        function updateTaskInfo(taskId) {
+            const task = tasksData.tasks?.find(t => t.id === taskId);
+            if (task) {
+                document.getElementById('taskTitle').textContent = task.name;
+                document.getElementById('taskDescription').textContent = task.description;
+                document.getElementById('taskInfo').style.display = 'block';
+            }
+        }
+
+        // Update form visibility based on task
+        function updateFormVisibility(taskId) {
+            const priorityGroup = document.getElementById('priorityGroup');
+            const sentimentGroup = document.getElementById('sentimentGroup');
+            const responseGroup = document.getElementById('responseGroup');
+            const teamGroup = document.getElementById('teamGroup');
+
+            if (taskId === 'basic_triage') {
+                priorityGroup.style.display = 'none';
+                sentimentGroup.style.display = 'none';
+                responseGroup.style.display = 'none';
+                teamGroup.style.display = 'none';
+            } else if (taskId === 'priority_sentiment') {
+                priorityGroup.style.display = 'block';
+                sentimentGroup.style.display = 'block';
+                responseGroup.style.display = 'none';
+                teamGroup.style.display = 'none';
+            } else if (taskId === 'intelligent_routing') {
+                priorityGroup.style.display = 'block';
+                sentimentGroup.style.display = 'block';
+                responseGroup.style.display = 'block';
+                teamGroup.style.display = 'block';
+            }
+        }
+
+        // Reset form
+        document.getElementById('resetForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            currentTask = formData.get('task');
+
+            updateTaskInfo(currentTask);
+            updateFormVisibility(currentTask);
+
+            const resetBtn = document.getElementById('resetBtn');
+            resetBtn.disabled = true;
+            resetBtn.textContent = '⏳ Initializing...';
+
+            try {
+                const response = await fetch('/reset', {
+                    method: 'POST',
+                    body: formData
+                });
+                const data = await response.json();
+
+                if (data.error) {
+                    alert(data.error);
+                    return;
+                }
+
+                // Update display
+                document.getElementById('emailSender').textContent = data.email.sender;
+                document.getElementById('emailSubject').textContent = data.email.subject;
+                document.getElementById('emailBody').textContent = data.email.body;
+
+                document.getElementById('stepCount').textContent = data.step;
+                document.getElementById('processedCount').textContent = data.processed_count;
+                document.getElementById('inboxCount').textContent = data.inbox_count;
+                document.getElementById('cumulativeReward').textContent = '0.0';
+
+                document.getElementById('emailDisplay').style.display = 'block';
+                document.getElementById('resultDisplay').style.display = 'none';
+                document.getElementById('completionMessage').style.display = 'none';
+
+                // Reset form
+                document.getElementById('actionForm').reset();
+                
+                // Re-enable submit button for new session
+                document.getElementById('submitBtn').disabled = false;
+                document.getElementById('submitBtn').textContent = '📤 Submit Decision';
+
+            } catch (error) {
+                console.error('Reset failed:', error);
+                alert('Failed to initialize environment. Check console for details.');
+            } finally {
+                resetBtn.disabled = false;
+                resetBtn.textContent = '🚀 Start New Session';
+            }
+        });
+
+        // Submit action
+        document.getElementById('actionForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+
+            const submitBtn = document.getElementById('submitBtn');
+            submitBtn.disabled = true;
+            submitBtn.textContent = '⏳ Processing...';
+
+            try {
+                const response = await fetch('/step', {
+                    method: 'POST',
+                    body: formData
+                });
+                const data = await response.json();
+
+                if (data.error) {
+                    document.getElementById('resultCard').className = 'result-card error';
+                    document.getElementById('resultTitle').textContent = '❌ Error';
+                    document.getElementById('resultDetails').textContent = data.error;
+                } else {
+                    document.getElementById('resultCard').className = 'result-card';
+                    document.getElementById('resultTitle').textContent = '🎉 Decision Submitted!';
+                    document.getElementById('resultDetails').innerHTML = `
+                        <strong>Reward:</strong> ${data.reward.toFixed(3)}<br>
+                        <strong>Step:</strong> ${data.step}<br>
+                        <strong>Cumulative Reward:</strong> ${data.cumulative_reward.toFixed(3)}
+                    `;
+
+                    // Update stats
+                    document.getElementById('stepCount').textContent = data.step;
+                    document.getElementById('processedCount').textContent = data.processed_count;
+                    document.getElementById('cumulativeReward').textContent = data.cumulative_reward.toFixed(3);
+
+                    if (data.done) {
+                        document.getElementById('emailDisplay').style.display = 'none';
+                        document.getElementById('completionMessage').style.display = 'block';
+                        // Disable the submit button to prevent further actions
+                        document.getElementById('submitBtn').disabled = true;
+                        document.getElementById('submitBtn').textContent = '✅ Session Complete';
+                    } else if (data.next_email) {
+                        // Load next email
+                        document.getElementById('emailSender').textContent = data.next_email.sender;
+                        document.getElementById('emailSubject').textContent = data.next_email.subject;
+                        document.getElementById('emailBody').textContent = data.next_email.body;
+
+                        // Reset form
+                        document.getElementById('actionForm').reset();
+                    }
+                }
+
+                document.getElementById('resultDisplay').style.display = 'block';
+
+            } catch (error) {
+                console.error('Step failed:', error);
+                document.getElementById('resultCard').className = 'result-card error';
+                document.getElementById('resultTitle').textContent = '❌ Error';
+                document.getElementById('resultDetails').textContent = 'Failed to process decision. Check console for details.';
+                document.getElementById('resultDisplay').style.display = 'block';
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = '📤 Submit Decision';
+            }
+        });
+
+        // Initialize
+        loadTasks();
+    </script>
+</body>
+</html>

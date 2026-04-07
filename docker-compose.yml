@@ -1,0 +1,28 @@
+version: "3.9"
+
+services:
+  email-triage:
+    build: .
+    container_name: email-triage-openenv
+    environment:
+      - API_BASE_URL=${API_BASE_URL:-https://api.openai.com/v1}
+      - MODEL_NAME=${MODEL_NAME:-gpt-4}
+      - API_KEY=${API_KEY}
+      - HF_TOKEN=${HF_TOKEN}
+    volumes:
+      - .:/app
+    ports:
+      - "8000:8000"
+    stdin_open: true
+    tty: true
+
+  # Optional: Local LLM server (for development without API key)
+  # ollama:
+  #   image: ollama/ollama:latest
+  #   container_name: ollama-server
+  #   ports:
+  #     - "11434:11434"
+  #   volumes:
+  #     - ollama-data:/root/.ollama
+  # volumes:
+  #   ollama-data:

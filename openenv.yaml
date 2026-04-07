@@ -1,0 +1,39 @@
+name: "Email Triage System"
+version: "1.0.0"
+description: "A real-world email triage environment for training AI agents to categorize, prioritize, and route emails"
+author: "OpenEnv Challenge"
+contact: "support@openenv.example.com"
+
+spec:
+  observation_type: "EmailTriageObservation"
+  action_type: "EmailTriageAction"
+  reward_type: "float"
+  info_type: "dict"
+
+tasks:
+  - id: "basic_triage"
+    name: "Basic Email Categorization"
+    description: "Categorize emails into correct folders (Work, Personal, Spam)"
+    difficulty: "easy"
+    eval_metric: "accuracy"
+    estimated_steps: 50
+
+  - id: "priority_sentiment"
+    name: "Priority & Sentiment Analysis"
+    description: "Categorize AND assign priority + detect sentiment correctly"
+    difficulty: "medium"
+    eval_metric: "weighted_accuracy"
+    estimated_steps: 100
+
+  - id: "intelligent_routing"
+    name: "Intelligent Multi-Task Routing"
+    description: "Categorize, prioritize, assign to teams, AND suggest responses"
+    difficulty: "hard"
+    eval_metric: "composite_score"
+    estimated_steps: 150
+
+environment:
+  max_steps: 500
+  action_space: "discrete"
+  observation_space: "structured"
+  episode_format: "variable_length"
